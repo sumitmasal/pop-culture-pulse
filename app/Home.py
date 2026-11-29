@@ -5,7 +5,7 @@ import streamlit as st
 import pandas as pd
 import plotly.express as px
 
-from app.utils.database import (
+from utils.database import (
     get_daily_interest,
     get_movie_metadata,
     get_tracked_titles,
@@ -17,7 +17,7 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="expanded",
 )
-from app.utils.ui import (
+from utils.ui import (
     apply_global_styles,
     render_sidebar_brand,
     render_title_cover,

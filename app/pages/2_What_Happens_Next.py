@@ -5,9 +5,9 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from app.utils.database import get_daily_interest, get_news_articles
-from app.utils.predictions import load_predictions, resolve_prediction, save_prediction
-from app.utils.ui import apply_global_styles, render_sidebar_brand
+from utils.database import get_daily_interest, get_news_articles
+from utils.predictions import load_predictions, resolve_prediction, save_prediction
+from utils.ui import apply_global_styles, render_sidebar_brand
 
 
 st.set_page_config(page_title="What Happens Next? | Pop Culture Pulse", page_icon="⚡", layout="wide")

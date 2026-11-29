@@ -2,14 +2,14 @@
 import streamlit as st
 import pandas as pd
 
-from app.utils.database import get_movie_metadata, get_tracked_titles
+from utils.database import get_movie_metadata, get_tracked_titles
 
 st.set_page_config(
     page_title="Movie Explorer | Pop Culture Pulse",
     page_icon="🎬",
     layout="wide",
 )
-from app.utils.ui import (
+from utils.ui import (
     apply_global_styles,
     render_sidebar_brand,
     render_title_cover,

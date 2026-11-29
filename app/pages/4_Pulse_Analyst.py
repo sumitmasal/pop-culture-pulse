@@ -2,14 +2,14 @@
 import streamlit as st
 import pandas as pd
 
-from app.utils.database import get_daily_interest, get_movie_metadata
+from utils.database import get_daily_interest, get_movie_metadata
 
 st.set_page_config(
     page_title="Pulse Analyst",
     page_icon="🤖",
     layout="wide",
 )
-from app.utils.ui import apply_global_styles, render_sidebar_brand
+from utils.ui import apply_global_styles, render_sidebar_brand
 
 apply_global_styles()
 render_sidebar_brand()

@@ -578,3 +578,11 @@ st.markdown(
     "</div>",
     unsafe_allow_html=True,
 )
+
+st.markdown(
+    "<div class='creator-credit'>"
+    "Crafted by <strong>Sumit Masal</strong> · "
+    "<a href='mailto:sumitmasal70@gmail.com'>sumitmasal70@gmail.com</a>"
+    "</div>",
+    unsafe_allow_html=True,
+)

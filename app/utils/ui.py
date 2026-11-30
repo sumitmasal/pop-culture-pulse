@@ -223,6 +223,37 @@ def apply_global_styles():
         .pulse-muted {
             color: #aaa9bb;
         }
+
+        .creator-credit {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 0.4rem;
+            color: #9998ad;
+            font-size: 0.76rem;
+            letter-spacing: 0.02em;
+            padding: 0.6rem 0 0.2rem;
+        }
+
+        .creator-credit strong {
+            color: #d8b4fe;
+            font-weight: 700;
+        }
+
+        .creator-credit a {
+            color: #67e8f9;
+            text-decoration: none;
+        }
+
+        .creator-credit a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 640px) {
+            .creator-credit {
+                justify-content: center;
+            }
+        }
         </style>
         """,
         unsafe_allow_html=True,

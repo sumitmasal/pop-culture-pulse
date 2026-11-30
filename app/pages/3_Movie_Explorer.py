@@ -47,6 +47,21 @@ movies["vote_average"] = pd.to_numeric(
     movies["vote_average"], errors="coerce"
 )
 
+movies["vote_count"] = pd.to_numeric(
+    movies["vote_count"], errors="coerce"
+)
+
+# TMDB uses a zero rating for titles with no audience votes. Treat zero, no-vote,
+# and future-release titles as unrated so they cannot pull the average down.
+today = pd.Timestamp.now(tz="UTC").tz_localize(None).normalize()
+has_released_rating = (
+    movies["release_date"].notna()
+    & (movies["release_date"] <= today)
+    & (movies["vote_count"].fillna(0) > 0)
+    & (movies["vote_average"].fillna(0) > 0)
+)
+movies.loc[~has_released_rating, "vote_average"] = pd.NA
+
 # Sidebar controls
 st.sidebar.header("Explore titles")
 
@@ -110,6 +125,7 @@ average_rating = (
 col2.metric(
     "Average TMDB rating",
     f"{average_rating}/10" if average_rating is not None else "N/A",
+    help="Based only on released titles with at least one TMDB audience vote.",
 )
 
 col3.metric(

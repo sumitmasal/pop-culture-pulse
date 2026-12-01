@@ -1,0 +1,83 @@
+name: Daily Pop Culture Pulse Pipeline
+
+on:
+  schedule:
+    # 00:30 UTC is 06:00 India Standard Time (IST).
+    - cron: "30 0 * * *"
+  workflow_dispatch:
+
+# The workflow commits only the refreshed, tracked DuckDB database.
+permissions:
+  contents: write
+
+# Avoid two runs updating the database at the same time.
+concurrency:
+  group: pop-culture-pulse-daily-ingestion
+  cancel-in-progress: false
+
+jobs:
+  refresh-data:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        run: python -m pip install --upgrade pip && python -m pip install -r requirements.txt
+
+      - name: Ingest Wikimedia pageviews
+        run: python ingestion/wikimedia.py
+
+      - name: Ingest TMDB metadata
+        env:
+          TMDB_READ_ACCESS_TOKEN: ${{ secrets.TMDB_READ_ACCESS_TOKEN }}
+        run: python ingestion/tmdb.py
+
+      - name: Transform source data
+        run: |
+          python ingestion/transform_wikimedia.py
+          python ingestion/transform_tmdb.py
+
+      - name: Load refreshed data into DuckDB
+        run: |
+          python ingestion/load_wikimedia_to_duckdb.py
+          python ingestion/load_tmdb_to_duckdb.py
+
+      - name: Create the dbt profile
+        run: |
+          mkdir -p "$RUNNER_TEMP/dbt-profile"
+          cat > "$RUNNER_TEMP/dbt-profile/profiles.yml" <<EOF
+          pop_culture_pulse:
+            target: ci
+            outputs:
+              ci:
+                type: duckdb
+                path: $GITHUB_WORKSPACE/data/processed/pop_culture_pulse.duckdb
+                threads: 4
+          EOF
+
+      - name: Run dbt models and tests
+        run: |
+          dbt deps --project-dir dbt --profiles-dir "$RUNNER_TEMP/dbt-profile"
+          dbt run --project-dir dbt --profiles-dir "$RUNNER_TEMP/dbt-profile" --select stg_wikimedia_pageviews mart_daily_interest
+          dbt test --project-dir dbt --profiles-dir "$RUNNER_TEMP/dbt-profile" --select stg_wikimedia_pageviews mart_daily_interest
+
+      - name: Publish the refreshed DuckDB database
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/processed/pop_culture_pulse.duckdb
+          if git diff --cached --quiet; then
+            echo "No database changes to publish."
+            exit 0
+          fi
+          git commit -m "chore(data): refresh Pop Culture Pulse data"
+          git push

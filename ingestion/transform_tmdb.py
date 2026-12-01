@@ -41,7 +41,18 @@ def main():
 
         ingested_at = payload.get("ingested_at")
 
-        for movie in payload.get("response", {}).get("results", []):
+        response = payload.get("response", {})
+        # The ingestion uses TMDB's exact `/movie/{id}` endpoint, which
+        # returns one movie object. Keep support for the older search response
+        # shape so previously saved raw files remain transformable.
+        if isinstance(response, dict) and isinstance(response.get("results"), list):
+            movies = response["results"]
+        elif isinstance(response, dict) and response.get("id") is not None:
+            movies = [response]
+        else:
+            movies = []
+
+        for movie in movies:
             movie_id = movie.get("id")
 
             if movie_id not in tracked_titles:
@@ -54,7 +65,10 @@ def main():
                 "release_date": movie.get("release_date"),
                 "poster_path": movie.get("poster_path"),
                 "backdrop_path": movie.get("backdrop_path"),
-                "genre_ids": json.dumps(movie.get("genre_ids", [])),
+                "genre_ids": json.dumps(
+                    movie.get("genre_ids")
+                    or [genre.get("id") for genre in movie.get("genres", [])]
+                ),
                 "original_language": movie.get("original_language"),
                 "popularity": movie.get("popularity"),
                 "vote_average": movie.get("vote_average"),

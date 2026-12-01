@@ -17,7 +17,7 @@ load_dotenv(PROJECT_ROOT / ".env")
 
 ACCESS_TOKEN = os.getenv("TMDB_READ_ACCESS_TOKEN")
 
-API_URL = "https://api.themoviedb.org/3/search/movie"
+API_URL = "https://api.themoviedb.org/3/movie"
 
 
 def load_movie_titles(catalogue_file: Path = CATALOGUE_FILE) -> list[dict]:
@@ -40,10 +40,10 @@ def load_movie_titles(catalogue_file: Path = CATALOGUE_FILE) -> list[dict]:
     return movies
 
 
-def search_movie(title: str):
+def fetch_movie(movie_id: int):
     if not ACCESS_TOKEN:
         raise ValueError(
-            "TMDB_READ_ACCESS_TOKEN is missing from your .env file"
+            "TMDB_READ_ACCESS_TOKEN is missing from the environment"
         )
 
     headers = {
@@ -51,17 +51,10 @@ def search_movie(title: str):
         "accept": "application/json",
     }
 
-    params = {
-        "query": title,
-        "include_adult": "false",
-        "language": "en-US",
-        "page": 1,
-    }
-
     response = requests.get(
-        API_URL,
+        f"{API_URL}/{movie_id}",
         headers=headers,
-        params=params,
+        params={"language": "en-US"},
         timeout=30,
     )
 
@@ -100,21 +93,17 @@ def main():
 
     for index, movie in enumerate(movies):
         title = movie["name"]
-        print(f"\nSearching TMDB: {title}")
+        print(f"\nFetching TMDB ID {movie['metadata_id']}: {title}")
 
-        payload = search_movie(title)
-        results = payload.get("results", [])
+        payload = fetch_movie(movie["metadata_id"])
 
         filepath = save_raw_response(title, payload)
 
-        print(f"Results returned: {len(results)}")
-
-        for movie in results[:5]:
-            print(
-                f"- {movie.get('title')} "
-                f"(ID: {movie.get('id')}, "
-                f"Release: {movie.get('release_date')})"
-            )
+        print(
+            f"TMDB ID: {payload.get('id')}, "
+            f"Release: {payload.get('release_date')}, "
+            f"Popularity: {payload.get('popularity')}"
+        )
 
         print(f"Raw response saved: {filepath}")
 

@@ -51,6 +51,26 @@ jobs:
           python ingestion/load_wikimedia_to_duckdb.py
           python ingestion/load_tmdb_to_duckdb.py
 
+      - name: Verify fresh data
+        run: |
+          python - <<'PY'
+          import duckdb
+          from pathlib import Path
+
+          database = Path("data/processed/pop_culture_pulse.duckdb")
+          con = duckdb.connect(str(database), read_only=True)
+          first_date, latest_date, rows = con.execute("""
+              SELECT MIN(pageview_date), MAX(pageview_date), COUNT(*)
+              FROM raw_wikimedia_pageviews
+          """).fetchone()
+          print(f"First Wikimedia date: {first_date}")
+          print(f"Latest Wikimedia date: {latest_date}")
+          print(f"Rows: {rows}")
+          con.close()
+          if latest_date is None:
+              raise SystemExit("No Wikimedia data was loaded.")
+          PY
+
       - name: Create the dbt profile
         run: |
           mkdir -p "$RUNNER_TEMP/dbt-profile"

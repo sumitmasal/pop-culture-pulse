@@ -1,5 +1,6 @@
 
 import json
+import os
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -185,18 +186,24 @@ def save_raw_response(
 def main():
     """Run the initial Wikimedia ingestion."""
 
+    days_back = int(os.getenv("WIKIMEDIA_DAYS_BACK", "30"))
+    if days_back < 1:
+        raise ValueError("WIKIMEDIA_DAYS_BACK must be at least 1")
+
+    # Wikimedia data is normally complete only through yesterday.
     end_date = (
         datetime.now(timezone.utc).date()
         - timedelta(days=1)
     )
 
-    start_date = end_date - timedelta(days=29)
+    start_date = end_date - timedelta(days=days_back - 1)
 
     start = start_date.strftime("%Y%m%d")
     end = end_date.strftime("%Y%m%d")
 
     print("WIKIMEDIA INGESTION")
     print("=" * 50)
+    print(f"Fetching Wikimedia data from {start} through {end}")
 
     articles = load_articles()
     print(f"Enabled catalogue titles: {len(articles)}")

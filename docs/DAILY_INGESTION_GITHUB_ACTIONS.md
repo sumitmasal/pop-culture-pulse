@@ -7,8 +7,10 @@ It may also be started manually from the **Actions** tab.
 ## What the workflow runs
 
 1. `ingestion/wikimedia.py` fetches the previous 30 days of pageviews for all
-   six enabled titles in `config/titles.json`.
-2. `ingestion/tmdb.py` fetches the five enabled TMDB-backed movies.
+   six enabled titles in `config/titles.json` (through yesterday; the window
+   can be changed with `WIKIMEDIA_DAYS_BACK`).
+2. `ingestion/tmdb.py` fetches the five enabled TMDB-backed movies by their
+   exact configured `metadata_id` values.
 3. The Wikimedia and TMDB transform scripts create Parquet files.
 4. The two DuckDB loader scripts replace `raw_wikimedia_pageviews` and
    `raw_tmdb_titles` in `data/processed/pop_culture_pulse.duckdb`.
@@ -33,6 +35,9 @@ DuckDB database is published.
    branch protection rule or ruleset that blocks `github-actions[bot]`.
 5. Open **Actions**, choose **Daily Pop Culture Pulse Pipeline**, click
    **Run workflow**, select `main`, then click **Run workflow** again.
+
+The workflow prints the first and latest Wikimedia dates after loading. The
+latest date should normally be yesterday, not the current calendar day.
 
 ## dbt profile
 

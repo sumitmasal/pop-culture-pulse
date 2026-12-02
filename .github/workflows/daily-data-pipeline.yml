@@ -1,9 +1,6 @@
 name: Daily Pop Culture Pulse Pipeline
 
-on:
-  schedule:
-    # 00:30 UTC is 06:00 India Standard Time (IST).
-    - cron: "57 8 * * *"
+on:  [push]
   workflow_dispatch:
 
 # The workflow commits only the refreshed, tracked DuckDB database.

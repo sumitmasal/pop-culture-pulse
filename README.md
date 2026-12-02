@@ -1,4 +1,4 @@
-# Pop Culture Pulse
+# Pop Culture Pulse 
 
 An interactive entertainment-intelligence app that turns Wikipedia attention data into title matchups, prediction games, and momentum analysis.
 

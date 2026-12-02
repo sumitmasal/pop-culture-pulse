@@ -1,6 +1,8 @@
 name: Daily Pop Culture Pulse Pipeline
 
-on:  [push]
+on:
+  schedule:
+    - cron: "0 */2 * * *"
   workflow_dispatch:
 
 # The workflow commits only the refreshed, tracked DuckDB database.
